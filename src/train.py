@@ -1,29 +1,29 @@
-import pickle
 import os
+import pickle
 from xgboost import XGBRegressor
 from sklearn.model_selection import train_test_split
-from preprocess import load_data, preprocess_data
+import pandas as pd
 
-# Ensure models folder exists
-os.makedirs("../models", exist_ok=True)
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-# Load data
-df = load_data("../data/train.csv")
-df = preprocess_data(df)
+data_path = os.path.join(BASE_DIR, "data", "train.csv")
+model_dir = os.path.join(BASE_DIR, "models")
 
-# Target
+os.makedirs(model_dir, exist_ok=True)
+
+df = pd.read_csv(data_path)
+
+df = pd.get_dummies(df, drop_first=True)
+
 X = df.drop("price", axis=1)
 y = df["price"]
 
-# Split
 X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2)
 
-# Train model
-model = XGBRegressor(n_estimators=200, learning_rate=0.05)
+model = XGBRegressor(n_estimators=200)
 model.fit(X_train, y_train)
 
 print("Model Score:", model.score(X_test, y_test))
 
-# Save model + features
-pickle.dump(model, open("../models/model.pkl", "wb"))
-pickle.dump(X.columns.tolist(), open("../models/features.pkl", "wb"))
+pickle.dump(model, open(os.path.join(model_dir, "model.pkl"), "wb"))
+pickle.dump(X.columns.tolist(), open(os.path.join(model_dir, "features.pkl"), "wb"))
