@@ -1,48 +1,61 @@
 <div align="center">
 
-# House Price Prediction
+# HouseAI — House Price Prediction
 
-**A machine learning project with a Streamlit application**
+**An XGBoost regression model with an interactive Streamlit interface and SHAP explanations**
 
 ![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![Machine Learning](https://img.shields.io/badge/Machine%20Learning-Regression-2563EB?style=for-the-badge)
+![XGBoost](https://img.shields.io/badge/XGBoost-EC6B23?style=for-the-badge&logo=xgboost&logoColor=white)
 ![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)
+![SHAP](https://img.shields.io/badge/SHAP-Model%20Explainability-6A5ACD?style=for-the-badge)
 
 </div>
 
 ## Overview
 
-House Price Prediction is a Python machine learning project that includes a model-training workflow and a Streamlit application.
+HouseAI is a machine learning project that estimates house prices from property attributes through a Streamlit application.
 
-The repository separates model training from the user-facing application: the training script is located in `src/`, while the Streamlit interface is located in `app/`.
+The training workflow reads `data/train.csv`, applies one-hot encoding to categorical columns, splits the data into training and test sets, and trains an **XGBoost regressor**. The Streamlit interface accepts property details, produces an estimated price and presents a SHAP-based explanation alongside feature-importance information.
 
-## Workflow
+## Application Workflow
 
 ```mermaid
 flowchart TD
-    A[Project data] --> B[Training script]
-    B --> C[Model training]
-    C --> D[Saved model or artifacts]
-    D --> E[Streamlit application]
-    E --> F[Prediction interface]
+    A[data/train.csv] --> B[Pandas data preparation]
+    B --> C[One-hot encoding]
+    C --> D[Train / test split]
+    D --> E[XGBoost Regressor]
+    E --> F[model.pkl and features.pkl]
+    F --> G[Streamlit application]
+    G --> H[Property inputs]
+    H --> I[Price estimate]
+    I --> J[SHAP explanation]
+    G --> K[Feature importance]
 ```
-
-*The diagram describes the high-level workflow; consult the source files for the exact dataset, preprocessing steps, estimator and saved-artifact names.*
 
 ## Features
 
-- Python-based machine learning workflow
-- Dedicated training script
-- Streamlit application interface
-- Separate training and application directories
+- XGBoost-based house-price regression
+- Categorical feature encoding with Pandas
+- Separate training and prediction application
+- Automatic model training by the Streamlit app when model artifacts are missing
+- Property inputs for area, bedrooms, bathrooms, stories and parking
+- Additional property attributes for main-road access, basement, air conditioning and furnishing status
+- SHAP waterfall explanation for an individual prediction
+- Feature-importance chart
 
 ## Technology Stack
 
 | Technology | Role |
 |---|---|
 | Python | Core implementation |
-| Machine Learning | House-price prediction workflow |
-| Streamlit | Interactive application |
+| Pandas | Data loading and feature preparation |
+| Scikit-learn | Train/test split |
+| XGBoost | Regression model |
+| Streamlit | Interactive web application |
+| SHAP | Prediction explanation |
+| Matplotlib | SHAP visualization |
+| NumPy | Feature-importance ordering |
 
 ## Getting Started
 
@@ -59,62 +72,112 @@ git clone https://github.com/anuraag55-git/house-price-ml.git
 cd house-price-ml
 ```
 
-### 2. Install dependencies
+### 2. Create a virtual environment
+
+**Windows PowerShell**
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+**macOS / Linux**
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+### 3. Install dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 3. Train the model
+### 4. Check the dataset
 
-```bash
-cd src
-python train.py
+The training script expects the CSV file at:
+
+```text
+data/train.csv
 ```
 
-### 4. Launch the Streamlit application
+The target column is expected to be named `price`. Make sure the dataset is present at that path before training.
 
-Return to the repository root and run:
+### 5. Train the model
+
+From the repository root:
 
 ```bash
-cd ..
+python src/train.py
+```
+
+The script creates the `models/` directory and writes:
+
+- `models/model.pkl` — trained XGBoost model
+- `models/features.pkl` — ordered feature names used by the model
+
+The training script prints the model's score on its held-out test split.
+
+### 6. Launch the application
+
+From the repository root:
+
+```bash
 streamlit run app/app.py
 ```
 
-Streamlit will print a local URL in the terminal. Open that URL in your browser.
+Open the local URL printed by Streamlit. If the model files are missing, the app attempts to run the training script automatically.
 
-## Repository Layout
+## Using HouseAI
+
+1. Enter the property area in square feet.
+2. Select the number of bedrooms, bathrooms and stories.
+3. Set parking, main-road access, basement, air conditioning and furnishing status.
+4. Select **Predict Price**.
+5. Review the estimated price and the SHAP waterfall explanation.
+6. Explore the feature-importance chart.
+
+## Repository Structure
 
 ```text
 house-price-ml/
-├── src/
-│   └── train.py
 ├── app/
 │   └── app.py
+├── data/
+│   └── train.csv
+├── models/
+│   ├── model.pkl          # generated by training
+│   └── features.pkl       # generated by training
+├── src/
+│   └── train.py
 └── requirements.txt
 ```
 
-This is a high-level view based on the documented entry points. Additional files and folders may be present.
+The `models/` directory and its files are generated by the training workflow.
 
-## Reproducibility Notes
+## Model and Data Notes
 
-- Run the training script before launching the application if the model artifacts are not already available.
-- Keep the dataset and model artifacts in the locations expected by the source code.
-- Check the dependency file before creating a fresh environment.
-- The dataset, feature definitions, model evaluation metrics and exact estimator should be documented from the implementation before making performance claims.
+- The training script uses an 80/20 train/test split.
+- Categorical features are converted using Pandas one-hot encoding.
+- The estimator is `XGBRegressor(n_estimators=200)`.
+- The current script does not set a fixed random seed, so the train/test split and score can vary between runs.
+- The displayed score is the estimator's `score()` result on the held-out split; it should not be described as a guaranteed real-world accuracy figure.
+- The app aligns prediction inputs to the feature columns saved during training.
 
-## Future Improvements
+## Limitations and Future Improvements
 
-- Document the dataset source, licence and feature definitions
-- Explain preprocessing and model selection
-- Add evaluation metrics and a baseline comparison
-- Include a sample prediction walkthrough
-- Add genuine screenshots of the Streamlit interface
+- Document the dataset source, licence, collection period and feature definitions.
+- Add repeatable evaluation with a fixed random seed and metrics such as MAE, RMSE and R².
+- Validate user inputs and handle missing or unexpected dataset columns.
+- Compare the model with a simple baseline.
+- Add genuine screenshots of the Streamlit interface and example explanations.
+- Consider safer model-artifact loading and explicit retraining controls.
 
 ---
 
 <div align="center">
 
-**House Price Prediction — From data preparation to an interactive prediction workflow.**
+**HouseAI — Predicting property prices with machine learning and explainable insights.**
 
 </div>
