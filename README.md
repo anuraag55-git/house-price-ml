@@ -17,6 +17,18 @@ HouseAI is a machine learning project that estimates house prices from property 
 
 The training workflow reads `data/train.csv`, applies one-hot encoding to categorical columns, splits the data into training and test sets, and trains an **XGBoost regressor**. The Streamlit interface accepts property details, produces an estimated price and presents a SHAP-based explanation alongside feature-importance information.
 
+## Dataset Preview
+
+The checked-in CSV contains property records with the target price and the following input attributes: area, bedrooms, bathrooms, stories, road access, guest room, basement, hot-water heating, air conditioning, parking, preferred area and furnishing status.
+
+A real sample row from `data/train.csv`:
+
+| Price | Area (sq ft) | Bedrooms | Bathrooms | Stories | Parking | Furnishing |
+|---:|---:|---:|---:|---:|---:|---|
+| 13,300,000 | 7,420 | 4 | 2 | 3 | 2 | Furnished |
+
+This is a source-data example, not a model prediction. The project currently does not commit a verified screenshot of the running Streamlit interface, so no fabricated prediction screen is shown here.
+
 ## Application Workflow
 
 ```mermaid
