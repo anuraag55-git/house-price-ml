@@ -1,85 +1,79 @@
-![Project banner](assets/project-banner.svg)
+![HouseAI project banner](assets/project-banner.svg)
 
-<div align="center">
+# HouseAI — Explainable House Price Prediction
 
-# HouseAI — House Price Prediction
+**An XGBoost regression project with a Streamlit prediction interface and SHAP-based local explanations.**
 
-**An XGBoost regression model with an interactive Streamlit interface and SHAP explanations**
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![XGBoost](https://img.shields.io/badge/XGBoost-EC6B23?logo=xgboost&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?logo=streamlit&logoColor=white)
+![SHAP](https://img.shields.io/badge/Explainability-SHAP-6A5ACD)
 
-![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![XGBoost](https://img.shields.io/badge/XGBoost-EC6B23?style=for-the-badge&logo=xgboost&logoColor=white)
-![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)
-![SHAP](https://img.shields.io/badge/SHAP-Model%20Explainability-6A5ACD?style=for-the-badge)
+## Project overview
 
-</div>
+HouseAI estimates a property's price from structured property attributes. The training script reads `data/train.csv`, one-hot encodes categorical columns, splits the data into training and test sets and fits an `XGBRegressor`. The Streamlit application collects a subset of property attributes, aligns them to the saved training feature columns, displays a prediction and generates a SHAP waterfall explanation.
 
-## Overview
+The project demonstrates a compact end-to-end regression workflow; its output is an estimate from the supplied dataset, not a professional valuation.
 
-HouseAI is a machine learning project that estimates house prices from property attributes through a Streamlit application.
+## Problem and workflow
 
-The training workflow reads `data/train.csv`, applies one-hot encoding to categorical columns, splits the data into training and test sets, and trains an **XGBoost regressor**. The Streamlit interface accepts property details, produces an estimated price and presents a SHAP-based explanation alongside feature-importance information.
-
-## Dataset Preview
-
-The checked-in CSV contains property records with the target price and the following input attributes: area, bedrooms, bathrooms, stories, road access, guest room, basement, hot-water heating, air conditioning, parking, preferred area and furnishing status.
-
-A real sample row from `data/train.csv`:
-
-| Price | Area (sq ft) | Bedrooms | Bathrooms | Stories | Parking | Furnishing |
-|---:|---:|---:|---:|---:|---:|---|
-| 13,300,000 | 7,420 | 4 | 2 | 3 | 2 | Furnished |
-
-This is a source-data example, not a model prediction. The project currently does not commit a verified screenshot of the running Streamlit interface, so no fabricated prediction screen is shown here.
-
-## Application Workflow
+The task is to learn a mapping from property characteristics to the dataset's `price` target, then expose the trained estimator through a simple interactive interface.
 
 ```mermaid
 flowchart TD
-    A[data/train.csv] --> B[Pandas data preparation]
-    B --> C[One-hot encoding]
-    C --> D[Train / test split]
-    D --> E[XGBoost Regressor]
-    E --> F[model.pkl and features.pkl]
-    F --> G[Streamlit application]
-    G --> H[Property inputs]
-    H --> I[Price estimate]
-    I --> J[SHAP explanation]
-    G --> K[Feature importance]
+  A[data/train.csv] --> B[Pandas read_csv]
+  B --> C[pd.get_dummies drop_first]
+  C --> D[80 / 20 train-test split]
+  D --> E[XGBRegressor n_estimators=200]
+  E --> F[model.pkl + features.pkl]
+  F --> G[Streamlit form]
+  G --> H[One-hot encode submitted fields]
+  H --> I[Align to saved feature columns]
+  I --> J[Price prediction]
+  J --> K[SHAP waterfall]
+  F --> L[Feature importance chart]
 ```
 
-## Features
+## Implemented features
 
-- XGBoost-based house-price regression
-- Categorical feature encoding with Pandas
-- Separate training and prediction application
-- Automatic model training by the Streamlit app when model artifacts are missing
-- Property inputs for area, bedrooms, bathrooms, stories and parking
-- Additional property attributes for main-road access, basement, air conditioning and furnishing status
-- SHAP waterfall explanation for an individual prediction
-- Feature-importance chart
+- XGBoost regression with 200 estimators.
+- Pandas one-hot encoding of categorical training columns.
+- An 80/20 train/test split.
+- Persisted model and ordered feature names in `models/`.
+- Streamlit inputs for area, bedrooms, bathrooms, stories, parking, main-road access, basement, air conditioning and furnishing status.
+- Input-column alignment against the saved training feature list.
+- A SHAP waterfall explanation for a prediction.
+- A chart of the ten highest model feature-importance values.
+- Automatic training attempt by the Streamlit app when the model artifact is absent.
 
-## Technology Stack
+## Dataset and evaluation
 
-| Technology | Role |
+The checked-in `data/train.csv` is the training input. The script expects a target column named `price`. Categorical columns are encoded with `pandas.get_dummies(drop_first=True)`; the split uses `test_size=0.2`.
+
+The script prints `model.score(X_test, y_test)`, which is the estimator's R² score for that run. It does **not** calculate or persist MAE or RMSE. There is no fixed `random_state`, so the split and reported score can change between runs. No numeric metric is published here because a fresh training run was not executed during this documentation update.
+
+## Technology
+
+| Tool | Use |
 |---|---|
-| Python | Core implementation |
-| Pandas | Data loading and feature preparation |
+| Python | Training and application logic |
+| Pandas | CSV loading and one-hot encoding |
 | Scikit-learn | Train/test split |
-| XGBoost | Regression model |
-| Streamlit | Interactive web application |
-| SHAP | Prediction explanation |
-| Matplotlib | SHAP visualization |
+| XGBoost | Regression estimator |
+| Streamlit | Interactive application |
+| SHAP | Per-prediction explanation |
+| Matplotlib | SHAP plot rendering |
 | NumPy | Feature-importance ordering |
 
-## Getting Started
+## Installation and execution
 
 ### Prerequisites
 
-- Python
+- Python 3.9+ (choose a version supported by the installed XGBoost / SHAP wheels)
 - Git
 - pip
 
-### 1. Clone the repository
+### 1. Clone and enter the repository
 
 ```bash
 git clone https://github.com/anuraag55-git/house-price-ml.git
@@ -88,16 +82,14 @@ cd house-price-ml
 
 ### 2. Create a virtual environment
 
-**Windows PowerShell**
-
 ```powershell
+# Windows PowerShell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
 
-**macOS / Linux**
-
 ```bash
+# macOS / Linux
 python3 -m venv .venv
 source .venv/bin/activate
 ```
@@ -105,93 +97,79 @@ source .venv/bin/activate
 ### 3. Install dependencies
 
 ```bash
+python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-### 4. Check the dataset
+### 4. Train the model
 
-The training script expects the CSV file at:
-
-```text
-data/train.csv
-```
-
-The target column is expected to be named `price`. Make sure the dataset is present at that path before training.
-
-### 5. Train the model
-
-From the repository root:
+Run from the repository root:
 
 ```bash
 python src/train.py
 ```
 
-The script creates the `models/` directory and writes:
+This creates `models/model.pkl` and `models/features.pkl`, then prints the held-out R² score. The generated model files are runtime artifacts and are not included in the current tracked tree.
 
-- `models/model.pkl` — trained XGBoost model
-- `models/features.pkl` — ordered feature names used by the model
-
-The training script prints the model's score on its held-out test split.
-
-### 6. Launch the application
-
-From the repository root:
+### 5. Launch Streamlit
 
 ```bash
 streamlit run app/app.py
 ```
 
-Open the local URL printed by Streamlit. If the model files are missing, the app attempts to run the training script automatically.
+Open the local URL printed by Streamlit. The app attempts to train the model if `models/model.pkl` is missing. If training fails, resolve the dependency or dataset issue before starting the app again.
 
-## Using HouseAI
+## Using the application
 
 1. Enter the property area in square feet.
-2. Select the number of bedrooms, bathrooms and stories.
-3. Set parking, main-road access, basement, air conditioning and furnishing status.
+2. Select bedroom, bathroom and story counts.
+3. Choose parking, main-road access, basement, air-conditioning and furnishing values.
 4. Select **Predict Price**.
-5. Review the estimated price and the SHAP waterfall explanation.
-6. Explore the feature-importance chart.
+5. Review the estimated price and SHAP waterfall plot.
+6. Inspect the feature-importance chart.
 
-## Repository Structure
+## Repository structure
 
 ```text
 house-price-ml/
 ├── app/
 │   └── app.py
+├── assets/
+│   └── project-banner.svg
 ├── data/
 │   └── train.csv
-├── models/
-│   ├── model.pkl          # generated by training
-│   └── features.pkl       # generated by training
 ├── src/
-│   └── train.py
+│   ├── preprocess.py
+│   ├── train.py
+│   └── predict.py
 └── requirements.txt
 ```
 
-The `models/` directory and its files are generated by the training workflow.
+Note: `src/preprocess.py` provides reusable CSV loading and one-hot encoding helpers, while the current `src/train.py` performs its own preprocessing inline. The Streamlit app also contains its own input-preparation function.
 
-## Model and Data Notes
+## Screenshots
 
-- The training script uses an 80/20 train/test split.
-- Categorical features are converted using Pandas one-hot encoding.
-- The estimator is `XGBRegressor(n_estimators=200)`.
-- The current script does not set a fixed random seed, so the train/test split and score can vary between runs.
-- The displayed score is the estimator's `score()` result on the held-out split; it should not be described as a guaranteed real-world accuracy figure.
-- The app aligns prediction inputs to the feature columns saved during training.
+No verified Streamlit runtime screenshot is currently stored in this project repository. The banner above is decorative project artwork, not an application capture. A real prediction and SHAP screenshot should be added after running the app locally.
 
-## Limitations and Future Improvements
+## Validation and limitations
 
-- Document the dataset source, licence, collection period and feature definitions.
-- Add repeatable evaluation with a fixed random seed and metrics such as MAE, RMSE and R².
-- Validate user inputs and handle missing or unexpected dataset columns.
-- Compare the model with a simple baseline.
-- Add genuine screenshots of the Streamlit interface and example explanations.
-- Consider safer model-artifact loading and explicit retraining controls.
+- The training code is source-inspected; it was not executed during this documentation pass.
+- No current MAE, RMSE or R² result is asserted.
+- No fixed seed is configured for the train/test split.
+- The Streamlit input form exposes fewer fields than the complete training dataset may contain; unprovided one-hot columns are filled with zero.
+- The app loads pickle artifacts, which should only be sourced from trusted training runs.
+- The prediction is dataset-dependent and should not be interpreted as a market valuation.
+- The Streamlit app catches prediction-time exceptions and displays the exception message in the interface.
 
----
+## Future improvements
 
-<div align="center">
+- Set a reproducible split seed and report R², MAE and RMSE.
+- Add cross-validation and compare against a simple baseline.
+- Consolidate preprocessing so training and inference share one implementation.
+- Validate input ranges and categorical options against the training schema.
+- Add a genuine screenshot and a sample prediction with its SHAP explanation.
+- Document the dataset origin, licence and data dictionary.
 
-**HouseAI — Predicting property prices with machine learning and explainable insights.**
+## Author
 
-</div>
+**Popuri Anuraag** · [GitHub](https://github.com/anuraag55-git)
