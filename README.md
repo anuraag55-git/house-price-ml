@@ -1,3 +1,5 @@
+![Project banner](assets/project-banner.svg)
+
 <div align="center">
 
 # HouseAI — House Price Prediction
