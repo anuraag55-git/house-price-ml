@@ -19,6 +19,10 @@ The project demonstrates a compact end-to-end regression workflow; its output is
 
 The task is to learn a mapping from property characteristics to the dataset's `price` target, then expose the trained estimator through a simple interactive interface.
 
+<p align="center">
+  <img src="assets/workflow-overview.svg" alt="HOUSEAI · EXPLAINABLE PRICE PREDICTION — workflow diagram" width="100%">
+</p>
+
 ```mermaid
 flowchart TD
   A[data/train.csv] --> B[Pandas read_csv]
